@@ -2,8 +2,14 @@
 ## Introduction & Overview
 * To form the basis af this application, 9 basic genres were chosen. This was done by extracting and analysing data from websites.
 * The 9 base genres spanned over the majority of the movies.
-* Additionally, a set of 500 organic users has also been generated. Certain statistical measures have been taken to ensure the random data generated is representative of real world users.
+* The original experiment simulated 500 users. Certain statistical measures have been taken to ensure the random data generated is representative of real world users.
 
+
+## Files in this copy
+
+The original installation notes below describe the full application layout. This snapshot contains a flat export. This public copy excludes sample accounts and stored password hashes throughout its history. The templates and database dump mentioned below were absent from the source branch.
+
+Supply `OMDB_API_KEY` through the environment before running `data_api.py`. Set independent `SECRET_KEY` and `CSRF_SESSION_KEY` values in the application environment. To run the notebook, obtain `tmdb_5000_movies.csv` and `tmdb_5000_credits.csv` from the [TMDB dataset page](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata) under its terms and place them beside the notebook.
 
 ## Installation & Running
 * Install dependencies:
@@ -32,15 +38,14 @@ To load the database, just run the mongoimport command to read form the JSON.
     mongoimport --db <db_name> --collection movies --file data_final.json --jsonArray --drop
 
 ### Loading the users
-The users have been precreated and stored in the users.json file.
-Additionally, you can use the gen_users.py to generate new users as well
+The original experiment used `gen_users.py` to generate local test data. Keep any generated accounts out of version control.
 
          ./gen_users.py <no_users>
         mongoimport --db <db_name> --collection users --file users.json --jsonArray
 
 ## Application - Features & Overview
 * The application is a mongoDB backed, Flask application that uses jinja for its frontend rendering.
-* Users and movies have already been seeded and can be imported to have a ready-to-go system.
+* Movie metadata is included. Generate any test users locally.
 * Login based enforcement for movie information and user related pages.
 * Internal likes are only counted when the user creates an account, and are registered using simple, intuitive sliders for each movie.
 * Given the scarcity of the data, every user has a ratings key that contains a list of the all the movies he has rated with their respective ratings. This can be used (supplemented by additional ratings and movie information) to personalize recommendations.
@@ -78,7 +83,7 @@ Additionally, you can use the gen_users.py to generate new users as well
 
 * Next, to further prepopulate the users, 12 total genres were picked up from the IMDB dataset and an n x n matrix was formed denoting the probabilistic distribution of the genres with one another. Entry  A[i][j] represents the occurences of the j given base tag i. Entry (i,i) represents the probability of this tag occuring alone. The genre distribution was augmented with these probabilities and user genre sets were updated to include these as well.
 
-![genre_analysis](https://github.com/user-attachments/assets/9b176e3a-108c-4e79-9fee-7108c4712341)
+![genre_analysis](genre_analysis.png)
 
 
 * The diagonal, thus, represents the occurences of the genre occuring alone.
@@ -141,8 +146,18 @@ Note: In case the user database size was substantial ($> 10^7$), even a random g
       
 ## Conclusion and further work
 
-Given the end to end nature of the application, I am planning to develop it as a standalone platform as well. A major limitations of the application is live recalculation of the filtering algorithms, something that needs to be either database cached or triggered to precalculate certain values prior to calling of the filtering.
+Future work could include a standalone application. A major limitations of the application is live recalculation of the filtering algorithms, something that needs to be either database cached or triggered to precalculate certain values prior to calling of the filtering.
 
 * Cron scripts can be run that do this for us periodically so newer better recommendations are offered.
 * Another option is to use something like majority voting across techniques to maximize relevance of the suggestions.
 * Finally, given that this is a toy example (~200 movies and 500 users), to bring it closer to real world performance, we need to up the users and movies by quite a bit.
+
+## Credits and sources
+
+The application, data preparation scripts, sample data and documentation draw on [Pk13055/imdb-movie-recommender](https://github.com/Pk13055/imdb-movie-recommender/tree/d013cbc285fd2ab4d316bcfba5b760d887cd4a94). The scripts `data_api.py` and `imdb_ids.py` credit Akshat C. The original reference list includes [ankur287/Recommender-Systems](https://github.com/ankur287/Recommender-Systems).
+
+- [OMDb](https://www.omdbapi.com/) by Brian Fritz and its contributors supplies movie information under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The data preparation script adds genre vectors and rating fields.
+- The notebook uses the [TMDB 5000 Movie Dataset](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata). This product uses the TMDB API but is not endorsed or certified by TMDB.
+- The bundled stylesheet includes [Bootstrap 3.4.1](licenses/bootstrap-LICENSE.txt), copyright 2011–2019 Twitter, Inc., and [normalize.css 3.0.3](licenses/normalize.css-LICENSE.txt), copyright Nicolas Gallagher and Jonathan Neal. Both use the MIT license.
+
+[Source repository](https://github.com/Sayed-Mahdi/Movie-Recommendation-on-IMDB-Dataset) · The original Git history records commits by Shankar Gurjar.

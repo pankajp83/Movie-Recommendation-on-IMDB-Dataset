@@ -1,0 +1,4 @@
+# Local test data and credentials
+users*.json
+.env
+.env.*
